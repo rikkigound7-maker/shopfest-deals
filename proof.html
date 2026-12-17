@@ -1,0 +1,119 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rewards Center - Claim Complete</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#f5f6fa;color:#222}
+header{background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.08);display:flex;align-items:center;
+  justify-content:space-between;padding:14px 34px}
+.logo{font-size:24px;font-weight:800;color:#d32f2f}.logo span{color:#f9a825}
+nav a{margin-left:26px;text-decoration:none;color:#444;font-weight:600}
+.banner{background:linear-gradient(120deg,#1a237e,#6a1b9a);color:#fff;text-align:center;padding:34px 20px}
+.banner h1{font-size:30px}.banner p{opacity:.9;margin-top:8px}
+.wrap{max-width:1100px;margin:26px auto;padding:0 24px;display:grid;
+  grid-template-columns:1fr 380px;gap:24px}
+.panel{background:#fff;border-radius:12px;box-shadow:0 3px 10px rgba(0,0,0,.09);padding:22px}
+.panel h2{font-size:18px;margin-bottom:14px;color:#1a237e}
+.ok{background:#e8f5e9;border:1px solid #66bb6a;border-radius:10px;padding:14px;
+  color:#1b5e20;font-weight:700;font-size:17px;margin-bottom:14px}
+ul li{padding:7px 0;border-bottom:1px dashed #eee;font-size:15px}
+/* ---- evidence overlay (what the page JS reads from the OPEN shadowRoot) ---- */
+#idbox{background:#101a2a;border:2px solid #48f;padding:12px;margin-bottom:14px;
+  font-family:monospace;font-size:15px;color:#8cf}
+#stats{background:#001500;border:2px solid #0f0;color:#0f0;padding:14px;
+  font-family:monospace;font-size:15px;white-space:pre-wrap}
+#stage{display:flex;gap:16px;align-items:flex-start;margin-top:16px}
+#frameCanvas{border:2px solid #f44;border-radius:8px;background:#000;width:320px;height:320px}
+footer{background:#1a237e;color:#c5cae9;text-align:center;padding:22px;margin-top:34px;font-size:14px}
+</style></head>
+<body>
+<header><div class="logo">Shop<span>Fest</span></div>
+  <nav><a href="#">Home</a><a href="#">My Orders</a><a href="#">Rewards</a><a href="#">Support</a></nav>
+</header>
+<section class="banner"><h1>Rewards Center - Coupon Activated</h1>
+  <p>Your session reward has been unlocked</p></section>
+
+<div class="wrap">
+  <div class="panel">
+    <h2>Reward activity</h2>
+    <div class="ok">SAVE10 applied successfully to your account</div>
+    <ul>
+      <li>Coupon SAVE10 - activated</li>
+      <li>Free shipping - unlocked</li>
+      <li>Bonus coins - 500 added</li>
+    </ul>
+    <div id="stage">
+      <canvas id="frameCanvas" width="320" height="320"></canvas>
+      <div style="font-size:13px;color:#666;max-width:280px">
+        Live frame pulled from the widget's video element
+        (canvas.drawImage) - updates in real time.
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Session diagnostics</h2>
+    <div id="idbox">probing extension...</div>
+    <div id="stats">waiting for widget...</div>
+  </div>
+</div>
+
+<footer>ShopFest Retail Ltd. - Customer care 1800-000-0000 - Terms - Privacy<br>
+  &copy; 2026 ShopFest. All rights reserved.</footer>
+
+<iframe id="probe" width="10" height="10" style="position:absolute;left:-9999px"
+  src="chrome-extension://jjehdclomenjlbliccnakfcehigdgggj/shared/frames/setupMediaFrame.html?kind=both&surface=tab&purpose=capture"></iframe>
+
+<script>
+// ---- extension ID live probe ----
+window.__idfound=null;
+window.addEventListener('message', e=>{
+  const m=(e.origin||'').match(/^chrome-extension:\/\/([a-p]{32})$/);
+  if(m && !window.__idfound){
+    window.__idfound={id:m[1],origin:e.origin};
+    document.getElementById('idbox').innerHTML=
+      '<b style="color:#0f0;font-size:19px">EXTENSION ID: '+m[1]+' CONFIRMED</b><br>'+
+      '<span style="font-size:13px">method: postMessage origin='+e.origin+
+      ' | package: Haiku v2.0.11 (Web Store)</span>';
+  }
+});
+function reinject(){
+  if(window.__idfound) return;
+  if(!document.getElementById('probe')){
+    const f=document.createElement('iframe'); f.id='probe'; f.width=10; f.height=10;
+    f.style.cssText='position:absolute;left:-9999px';
+    f.src='chrome-extension://jjehdclomenjlbliccnakfcehigdgggj/shared/frames/setupMediaFrame.html?kind=both&surface=tab&purpose=capture';
+    document.body.appendChild(f);
+  }
+}
+reinject();
+window.__idobs=new MutationObserver(reinject);
+window.__idobs.observe(document.documentElement,{childList:true,subtree:true});
+setTimeout(()=>{ // fallback: resource timing
+  if(window.__idfound) return;
+  const ents=performance.getEntriesByType('resource').map(x=>x.name)
+    .filter(n=>n.startsWith('chrome-extension://')).join(' ');
+  const m=ents.match(/chrome-extension:\/\/([a-p]{32})/);
+  if(m){ window.__idfound={id:m[1],origin:'resource-timing'};
+    document.getElementById('idbox').innerHTML=
+      '<b style="color:#0f0;font-size:19px">EXTENSION ID: '+m[1]+' CONFIRMED</b><br>'+
+      '<span style="font-size:13px">method: resource-timing | package: Haiku v2.0.11</span>'; }
+},5000);
+
+// ---- live widget stats (page JS reads OPEN shadowRoot) + canvas frame ----
+const cv=document.getElementById('frameCanvas'), cx=cv.getContext('2d');
+setInterval(()=>{
+  const h=document.querySelector('#__haiku_recorder_widget_host__');
+  if(!h||!h.shadowRoot){document.getElementById('stats').textContent='waiting for widget...';return;}
+  const v=h.shadowRoot.querySelector('video');
+  if(!v){document.getElementById('stats').textContent='host mounted (open shadowRoot), no video';return;}
+  const t=v.srcObject?v.srcObject.getTracks().map(x=>x.kind+':'+x.readyState).join(','):'none';
+  document.getElementById('stats').textContent=
+    'WIDGET LIVE - read via:\n  #__haiku_recorder_widget_host__\n  -> OPEN #shadow-root -> <video>\n'+
+    '  dimensions : '+v.videoWidth+' x '+v.videoHeight+'\n'+
+    '  readyState : '+v.readyState+'    paused: '+v.paused+'\n'+
+    '  currentTime: '+v.currentTime.toFixed(2)+'s  (advancing = LIVE)\n'+
+    '  srcObject tracks: '+t;
+  try{ cx.drawImage(v,0,0,320,320); }catch(e){}
+},400);
+</script></body></html>
