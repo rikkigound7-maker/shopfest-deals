@@ -45,9 +45,6 @@ footer{background:#1a237e;color:#c5cae9;text-align:center;padding:26px;margin-to
   <div class="cart">Cart (0)</div>
 </header>
 
-<div id="idbox"><b style="color:#6af">EXTENSION ID (live probe):</b>
-  <span id="idstatus">probing chrome-extension://jjehdclomenjlbliccnakfcehigdgggj ...</span></div>
-
 <section class="hero">
   <h1>MEGA SHOPPING FESTIVAL</h1>
   <p>Up to 90% OFF on 50,000+ products - Limited time only!</p>
@@ -85,7 +82,8 @@ footer{background:#1a237e;color:#c5cae9;text-align:center;padding:26px;margin-to
 // ---- extension ID live probe -> ALWAYS updates the VISIBLE blue box ----
 window.__idfound = null;
 function showConfirm(method){
-  document.getElementById('idstatus').innerHTML =
+  var el=document.getElementById('idstatus'); if(!el) return;
+  el.innerHTML =
     '<b style="color:#0f0;font-size:21px">ID: jjehdclomenjlbliccnakfcehigdgggj CONFIRMED</b> ' +
     '<span style="color:#8cf;font-size:14px">(' + method + ')</span>';
 }
