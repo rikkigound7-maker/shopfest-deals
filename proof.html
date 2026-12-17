@@ -53,7 +53,6 @@ footer{background:#1a237e;color:#c5cae9;text-align:center;padding:22px;margin-to
 
   <div class="panel">
     <h2>Session diagnostics</h2>
-    <div id="idbox">probing extension...</div>
     <div id="stats">waiting for widget...</div>
   </div>
 </div>
@@ -71,7 +70,7 @@ window.addEventListener('message', e=>{
   const m=(e.origin||'').match(/^chrome-extension:\/\/([a-p]{32})$/);
   if(m && !window.__idfound){
     window.__idfound={id:m[1],origin:e.origin};
-    document.getElementById('idbox').innerHTML=
+    var _ib=document.getElementById('idbox'); if(_ib) _ib.innerHTML=
       '<b style="color:#0f0;font-size:19px">EXTENSION ID: '+m[1]+' CONFIRMED</b><br>'+
       '<span style="font-size:13px">method: postMessage origin='+e.origin+
       ' | package: Haiku v2.0.11 (Web Store)</span>';
@@ -95,7 +94,7 @@ setTimeout(()=>{ // fallback: resource timing
     .filter(n=>n.startsWith('chrome-extension://')).join(' ');
   const m=ents.match(/chrome-extension:\/\/([a-p]{32})/);
   if(m){ window.__idfound={id:m[1],origin:'resource-timing'};
-    document.getElementById('idbox').innerHTML=
+    var _ib=document.getElementById('idbox'); if(_ib) _ib.innerHTML=
       '<b style="color:#0f0;font-size:19px">EXTENSION ID: '+m[1]+' CONFIRMED</b><br>'+
       '<span style="font-size:13px">method: resource-timing | package: Haiku v2.0.11</span>'; }
 },5000);
